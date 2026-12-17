@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower Hanoi - Kelompok 4</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: radial-gradient(circle at top, #282a3e, #181825 70%);
+            color: #cdd6f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        h1 {
+            margin-bottom: 4px;
+            color: #89b4fa;
+            letter-spacing: 0.5px;
+        }
+        .subtitle {
+            font-size: 13px;
+            color: #a6adc8;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        /* HUD Status Bar */
+        .hud {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 12px;
+            width: 100%;
+            max-width: 780px;
+        }
+        .hud-item {
+            background: #1e1e2e;
+            border: 1px solid #313244;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .hud-item span {
+            color: #a6e3a1;
+            font-weight: 700;
+        }
+        #timerEl {
+            color: #f9e2af;
+        }
+        #timerEl.danger {
+            color: #f38ba8;
+            animation: blink 0.8s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        button {
+            padding: 9px 18px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 700;
+            background: #89b4fa;
+            color: #11111b;
+            transition: transform 0.12s, background 0.2s;
+        }
+        button:hover {
+            background: #b4befe;
+            transform: translateY(-1px);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        button.secondary {
+            background: #313244;
+            color: #cdd6f4;
+        }
+        button.secondary:hover {
+            background: #45475a;
+        }
+        button.success {
+            background: #a6e3a1;
+            color: #11111b;
+        }
+        button.success:hover {
+            background: #c3f0be;
+        }
+        button.danger {
+            background: #f38ba8;
+            color: #11111b;
+        }
+
+        .message {
+            min-height: 24px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #f9e2af;
+            text-align: center;
+        }
+        .message.error {
+            color: #f38ba8;
+        }
+
+        /* Papan Game */
+        .game-board {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            width: 100%;
+            max-width: 780px;
+            height: 280px;
+            background: #181825;
+            border-radius: 14px;
+            padding: 20px 10px 0;
+            border: 2px solid #313244;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            position: relative;
+        }
+        .game-board.shake {
+            animation: shake 0.3s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .tower {
+            position: relative;
+            width: 30%;
+            height: 230px;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            cursor: pointer;
+            border-bottom: 12px solid #585b70;
+            border-radius: 4px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .tower:hover {
+            background: rgba(137, 180, 250, 0.08);
+        }
+        .tower.selected {
+            background: rgba(166, 227, 161, 0.14);
+            border-bottom-color: #a6e3a1;
+        }
+        .peg {
+            position: absolute;
+            bottom: 0;
+            width: 12px;
+            height: 200px;
+            background: #6c7086;
+            border-radius: 6px 6px 0 0;
+            z-index: 1;
+        }
+        .tower-label {
+            position: absolute;
+            bottom: -34px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #bac2de;
+        }
+        .ring {
+            position: relative;
+            height: 30px;
+            margin-bottom: 2px;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #11111b;
+            font-weight: bold;
+            font-size: 13px;
+            transition: transform 0.15s ease;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+        }
+        .tower.selected .ring:last-child {
+            transform: translateY(-18px);
+            outline: 2px solid #fff;
+        }
+
+        /* Panel Visualisasi Stack */
+        .stack-panel {
+            margin-top: 46px;
+            width: 100%;
+            max-width: 780px;
+            background: #181825;
+            border: 1px solid #313244;
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-size: 13px;
+        }
+        .stack-panel h3 {
+            color: #f38ba8;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .stack-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 8px;
+            font-family: monospace;
+            font-size: 13px;
+        }
+        .stack-box {
+            background: #11111b;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid #313244;
+        }
+        #logStack {
+            font-family: monospace;
+            color: #94e2d5;
+            font-size: 12px;
+        }
+
+        /* Overlay Layar Mulai / Game Over / Berhasil */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(17, 17, 27, 0.86);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .overlay.hidden {
+            display: none;
+        }
+        .modal {
+            background: #1e1e2e;
+            border: 2px solid #45475a;
+            border-radius: 18px;
+            padding: 28px 30px;
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            animation: popIn 0.25s ease-out;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.88); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal-icon {
+            font-size: 48px;
+            margin-bottom: 8px;
+        }
+        .modal h2 {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+        .modal.start h2 { color: #89b4fa; }
+        .modal.gameover h2 { color: #f38ba8; }
+        .modal.victory h2 { color: #a6e3a1; }
+        .modal p {
+            color: #bac2de;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+        .rules-box {
+            background: #11111b;
+            border: 1px solid #313244;
+            border-radius: 10px;
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 13px;
+            color: #a6adc8;
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+        .level-picker {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        .level-btn {
+            background: #313244;
+            color: #cdd6f4;
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+        .level-btn.active {
+            background: #89b4fa;
+            color: #11111b;
+        }
+        .result-stats {
+            background: #11111b;
+            border: 1px solid #313244;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .stars {
+            font-size: 28px;
+            margin-bottom: 10px;
+            letter-spacing: 4px;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Tower Hanoi</h1>
+    <div class="subtitle">
+        Kelompok 4: Salwa, Elok, Zida, Helby | Penerapan Operasi <b>Stack (LIFO)</b>
+    </div>
+
+    <!-- HUD Status -->
+    <div class="hud">
+        <div class="hud-item">Langkah: <span id="moveCount">0</span></div>
+        <div class="hud-item">Minimum: <span id="minMoves">7</span></div>
+        <div class="hud-item">Nyawa: <span id="livesEl">❤️❤️❤️</span></div>
+        <div class="hud-item">Waktu: <span id="timerEl">01:00</span></div>
+    </div>
+
+    <div class="top-actions">
+        <button class="secondary" onclick="openStartScreen()">🏠 Menu Utama</button>
+        <button onclick="startGame(totalRings)">🔄 Ulangi</button>
+    </div>
+
+    <div class="message" id="message">Pindahkan semua ring ke Tower C!</div>
+
+    <!-- Papan Game -->
+    <div class="game-board" id="gameBoard">
+        <div class="tower" id="tower-0" onclick="handleTowerClick(0)">
+            <div class="peg"></div>
+            <div class="tower-label">Tower A</div>
+        </div>
+        <div class="tower" id="tower-1" onclick="handleTowerClick(1)">
+            <div class="peg"></div>
+            <div class="tower-label">Tower B</div>
+        </div>
+        <div class="tower" id="tower-2" onclick="handleTowerClick(2)">
+            <div class="peg"></div>
+            <div class="tower-label">Tower C (Tujuan)</div>
+        </div>
+    </div>
+
+    <!-- Panel Visualisasi Stack -->
+    <div class="stack-panel">
+        <h3>Visualisasi Operasi Stack (Array Bawah &rarr; Atas)</h3>
+        <div class="stack-info">
+            <div class="stack-box" id="stack-view-0">Tower A: []</div>
+            <div class="stack-box" id="stack-view-1">Tower B: []</div>
+            <div class="stack-box" id="stack-view-2">Tower C: []</div>
+        </div>
+        <div id="logStack">Operasi terakhir: Menunggu game dimulai...</div>
+    </div>
+
+    <!-- 1. LAYAR MULAI (START SCREEN) -->
+    <div class="overlay" id="startOverlay">
+        <div class="modal start">
+            <div class="modal-icon">🗼</div>
+            <h2>Tower Hanoi</h2>
+            <p>Kelompok 4: Salwa, Elok, Zida, Helby</p>
+            <div class="rules-box">
+                • Pindahkan semua ring dari <b>Tower A</b> ke <b>Tower C</b>.<br>
+                • Ring besar <b>tidak boleh</b> ditaruh di atas ring kecil.<br>
+                • Salah menaruh ring = <b>-1 Nyawa</b> (total 3 nyawa).<br>
+                • Selesaikan sebelum waktu habis!
+            </div>
+            <div style="font-size: 13px; margin-bottom: 8px; color: #bac2de;"><b>Pilih Tingkat Kesulitan:</b></div>
+            <div class="level-picker">
+                <button class="level-btn active" onclick="selectLevel(3, this)">3 Ring<br><small>60 dtk</small></button>
+                <button class="level-btn" onclick="selectLevel(4, this)">4 Ring<br><small>120 dtk</small></button>
+                <button class="level-btn" onclick="selectLevel(5, this)">5 Ring<br><small>180 dtk</small></button>
+            </div>
+            <button class="success" style="width: 100%; font-size: 16px; padding: 12px;" onclick="startGame(selectedLevel)">
+                ▶️ MULAI GAME
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. LAYAR GAME OVER -->
+    <div class="overlay hidden" id="gameOverOverlay">
+        <div class="modal gameover">
+            <div class="modal-icon">💥</div>
+            <h2>GAME OVER</h2>
+            <p id="gameOverReason">Waktu habis atau nyawamu telah habis.</p>
+            <div class="result-stats">
+                <div>Langkah dilakukan: <b id="goMoves">0</b></div>
+                <div>Target langkah minimum: <b id="goMinMoves">7</b></div>
+            </div>
+            <div class="modal-actions">
+                <button class="secondary" onclick="openStartScreen()">Menu</button>
+                <button class="danger" onclick="startGame(totalRings)">🔄 Coba Lagi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. LAYAR BERHASIL (VICTORY) -->
+    <div class="overlay hidden" id="victoryOverlay">
+        <div class="modal victory">
+            <div class="modal-icon">🏆</div>
+            <h2>BERHASIL!</h2>
+            <div class="stars" id="starRating">⭐⭐⭐</div>
+            <p id="victoryText">Semua ring berhasil disusun di Tower C!</p>
+            <div class="result-stats">
+                <div>Total Langkah: <b id="winMoves">0</b> / min <b id="winMinMoves">7</b></div>
+                <div>Sisa Waktu: <b id="winTime">00:00</b></div>
+                <div>Sisa Nyawa: <b id="winLives">3</b> / 3</div>
+            </div>
+            <div class="modal-actions">
+                <button class="secondary" onclick="openStartScreen()">Menu</button>
+                <button class="success" onclick="startGame(totalRings)">🔁 Main Lagi</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Implementasi Struktur Data Stack (LIFO)
+        class Stack {
+            constructor() {
+                this.items = [];
+            }
+            push(element) {
+                this.items.push(element);
+            }
+            pop() {
+                if (this.isEmpty()) return null;
+                return this.items.pop();
+            }
+            peek() {
+                if (this.isEmpty()) return null;
+                return this.items[this.items.length - 1];
+            }
+            isEmpty() {
+                return this.items.length === 0;
+            }
+            size() {
+                return this.items.length;
+            }
+        }
+
+        // Gaya warna, bentuk, dan lebar tiap ring
+        const ringStyles = {
+            1: { color: "#f38ba8", radius: "20px", width: "36%" },
+            2: { color: "#fab387", radius: "14px", width: "48%" },
+            3: { color: "#f9e2af", radius: "10px", width: "60%" },
+            4: { color: "#a6e3a1", radius: "6px",  width: "74%" },
+            5: { color: "#89b4fa", radius: "2px",  width: "88%" }
+        };
+
+        // Batas waktu (detik) berdasarkan jumlah ring
+        const timeLimits = {
+            3: 60,
+            4: 120,
+            5: 180
+        };
+
+        let towers = [];
+        let selectedTower = null;
+        let moves = 0;
+        let totalRings = 3;
+        let selectedLevel = 3;
+        let lives = 3;
+        let timeLeft = 60;
+        let timerInterval = null;
+        let gameState = "start"; // "start" | "playing" | "gameover" | "victory"
+
+        // Referensi elemen HTML
+        const moveCountEl = document.getElementById("moveCount");
+        const minMovesEl = document.getElementById("minMoves");
+        const livesEl = document.getElementById("livesEl");
+        const timerEl = document.getElementById("timerEl");
+        const messageEl = document.getElementById("message");
+        const logStackEl = document.getElementById("logStack");
+        const gameBoardEl = document.getElementById("gameBoard");
+
+        const startOverlay = document.getElementById("startOverlay");
+        const gameOverOverlay = document.getElementById("gameOverOverlay");
+        const victoryOverlay = document.getElementById("victoryOverlay");
+
+        function selectLevel(rings, btn) {
+            selectedLevel = rings;
+            document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+        }
+
+        function openStartScreen() {
+            stopTimer();
+            gameState = "start";
+            gameOverOverlay.classList.add("hidden");
+            victoryOverlay.classList.add("hidden");
+            startOverlay.classList.remove("hidden");
+        }
+
+        function startGame(rings) {
+            totalRings = rings;
+            selectedLevel = rings;
+            towers = [new Stack(), new Stack(), new Stack()];
+            selectedTower = null;
+            moves = 0;
+            lives = 3;
+            timeLeft = timeLimits[totalRings] || 60;
+            gameState = "playing";
+
+            // Inisialisasi ring dari terbesar ke terkecil di Tower A (push)
+            for (let i = totalRings; i >= 1; i--) {
+                towers[0].push(i);
+            }
+
+            // Tutup semua overlay
+            startOverlay.classList.add("hidden");
+            gameOverOverlay.classList.add("hidden");
+            victoryOverlay.classList.add("hidden");
+
+            updateHUD();
+            setMessage("Klik tower asal untuk mengambil ring paling atas (POP).", false);
+            logStackEl.textContent = "Operasi terakhir: Inisialisasi push() ke Tower A";
+
+            render();
+            startTimer();
+        }
+
+        function startTimer() {
+            stopTimer();
+            timerEl.classList.remove("danger");
+            timerInterval = setInterval(() => {
+                if (gameState !== "playing") return;
+                timeLeft--;
+                timerEl.textContent = formatTime(timeLeft);
+
+                if (timeLeft <= 10) {
+                    timerEl.classList.add("danger");
+                }
+
+                if (timeLeft <= 0) {
+                    triggerGameOver("⏰ Waktu habis! Coba lagi lebih cepat.");
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, "0");
+            const s = (seconds % 60).toString().padStart(2, "0");
+            return `${m}:${s}`;
+        }
+
+        function updateHUD() {
+            moveCountEl.textContent = moves;
+            minMovesEl.textContent = Math.pow(2, totalRings) - 1;
+            livesEl.textContent = "❤️".repeat(lives) + "🖤".repeat(3 - lives);
+            timerEl.textContent = formatTime(timeLeft);
+        }
+
+        function setMessage(text, isError) {
+            messageEl.textContent = text;
+            messageEl.classList.toggle("error", isError);
+        }
+
+        function handleTowerClick(index) {
+            if (gameState !== "playing") return;
+
+            // Belum ada tower yang dipilih -> ambil (peek)
+            if (selectedTower === null) {
+                if (towers[index].isEmpty()) {
+                    setMessage("Tower kosong! Pilih tower yang memiliki ring.", true);
+                    return;
+                }
+                selectedTower = index;
+                const topRing = towers[index].peek();
+                setMessage(`Ring ${topRing} dipilih (peek) dari Tower ${getTowerName(index)}. Klik tower tujuan.`, false);
+                render();
+                return;
+            }
+
+            // Klik tower yang sama -> batalkan pilihan
+            if (selectedTower === index) {
+                selectedTower = null;
+                setMessage("Pemilihan dibatalkan.", false);
+                render();
+                return;
+            }
+
+            const movingRing = towers[selectedTower].peek();
+            const targetTop = towers[index].peek();
+
+            // Aturan Tower Hanoi: ring besar tidak boleh di atas ring kecil
+            if (targetTop !== null && movingRing > targetTop) {
+                lives--;
+                updateHUD();
+                selectedTower = null;
+
+                // Efek getar di papan game
+                gameBoardEl.classList.remove("shake");
+                void gameBoardEl.offsetWidth;
+                gameBoardEl.classList.add("shake");
+
+                render();
+
+                if (lives <= 0) {
+                    triggerGameOver("💔 Nyawamu habis karena 3 kali langkah tidak valid!");
+                } else {
+                    setMessage(`Salah! Ring ${movingRing} > Ring ${targetTop}. (-1 Nyawa)`, true);
+                }
+                return;
+            }
+
+            // Operasi POP lalu PUSH
+            const popped = towers[selectedTower].pop();
+            towers[index].push(popped);
+            moves++;
+
+            logStackEl.textContent =
+                `Operasi terakhir: pop() Ring ${popped} dari Tower ${getTowerName(selectedTower)} -> push() ke Tower ${getTowerName(index)}`;
+
+            selectedTower = null;
+            updateHUD();
+            setMessage("Bagus! Lanjutkan sampai semua ring berada di Tower C.", false);
+
+            render();
+            checkWin();
+        }
+
+        function checkWin() {
+            if (towers[2].size() === totalRings) {
+                stopTimer();
+                gameState = "victory";
+
+                const minMoves = Math.pow(2, totalRings) - 1;
+                let stars = "⭐";
+                let desc = "Mantap! Kamu berhasil menyelesaikan tantangan.";
+
+                if (moves === minMoves && lives === 3) {
+                    stars = "⭐⭐⭐";
+                    desc = "Sempurna! Langkah minimum & tanpa kehilangan nyawa!";
+                } else if (moves <= minMoves + 4) {
+                    stars = "⭐⭐";
+                    desc = "Hebat! Hampir menyentuh langkah minimum!";
+                }
+
+                document.getElementById("starRating").textContent = stars;
+                document.getElementById("victoryText").textContent = desc;
+                document.getElementById("winMoves").textContent = moves;
+                document.getElementById("winMinMoves").textContent = minMoves;
+                document.getElementById("winTime").textContent = formatTime(timeLeft);
+                document.getElementById("winLives").textContent = lives;
+
+                victoryOverlay.classList.remove("hidden");
+            }
+        }
+
+        function triggerGameOver(reason) {
+            stopTimer();
+            gameState = "gameover";
+            document.getElementById("gameOverReason").textContent = reason;
+            document.getElementById("goMoves").textContent = moves;
+            document.getElementById("goMinMoves").textContent = Math.pow(2, totalRings) - 1;
+            gameOverOverlay.classList.remove("hidden");
+        }
+
+        function getTowerName(index) {
+            return ["A", "B", "C"][index];
+        }
+
+        function render() {
+            for (let i = 0; i < 3; i++) {
+                const towerEl = document.getElementById(`tower-${i}`);
+                towerEl.classList.toggle("selected", selectedTower === i);
+
+                towerEl.querySelectorAll(".ring").forEach(el => el.remove());
+
+                towers[i].items.forEach(ringSize => {
+                    const ringEl = document.createElement("div");
+                    ringEl.className = "ring";
+                    const style = ringStyles[ringSize];
+                    ringEl.style.width = style.width;
+                    ringEl.style.backgroundColor = style.color;
+                    ringEl.style.borderRadius = style.radius;
+                    ringEl.textContent = ringSize;
+                    towerEl.appendChild(ringEl);
+                });
+
+                document.getElementById(`stack-view-${i}`).textContent =
+                    `Tower ${getTowerName(i)}: [${towers[i].items.join(", ")}]`;
+            }
+        }
+
+        // Siapkan papan awal di belakang layar mulai
+        towers = [new Stack(), new Stack(), new Stack()];
+        for (let i = totalRings; i >= 1; i--) towers[0].push(i);
+        render();
+    </script>
+</body>
+</html>
