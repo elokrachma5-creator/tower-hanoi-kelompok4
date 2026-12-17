@@ -41,7 +41,7 @@
             justify-content: center;
             margin-bottom: 12px;
             width: 100%;
-            max-width: 780px;
+            max-width: 820px;
         }
         .hud-item {
             background: #1e1e2e;
@@ -130,7 +130,7 @@
             justify-content: space-around;
             align-items: flex-end;
             width: 100%;
-            max-width: 780px;
+            max-width: 820px;
             height: 280px;
             background: #181825;
             border-radius: 14px;
@@ -205,36 +205,66 @@
         .stack-panel {
             margin-top: 46px;
             width: 100%;
-            max-width: 780px;
+            max-width: 820px;
             background: #181825;
             border: 1px solid #313244;
-            border-radius: 10px;
-            padding: 14px 18px;
+            border-radius: 12px;
+            padding: 16px 18px;
             font-size: 13px;
         }
         .stack-panel h3 {
             color: #f38ba8;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             font-size: 14px;
         }
         .stack-info {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 10px;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             font-family: monospace;
-            font-size: 13px;
+            font-size: 12.5px;
         }
         .stack-box {
             background: #11111b;
-            padding: 8px 10px;
-            border-radius: 6px;
+            padding: 10px 12px;
+            border-radius: 8px;
             border: 1px solid #313244;
+            line-height: 1.6;
+        }
+        .stack-box .box-title {
+            color: #89b4fa;
+            font-weight: bold;
+            margin-bottom: 2px;
         }
         #logStack {
             font-family: monospace;
             color: #94e2d5;
+            font-size: 12.5px;
+            background: #11111b;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border-left: 4px solid #94e2d5;
+            margin-bottom: 12px;
+        }
+
+        /* Legenda Keterangan Operasi Stack */
+        .stack-legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
             font-size: 12px;
+        }
+        .legend-item {
+            background: #1e1e2e;
+            border: 1px solid #313244;
+            border-radius: 6px;
+            padding: 7px 10px;
+            line-height: 1.4;
+        }
+        .legend-item b {
+            font-family: monospace;
+            color: #f9e2af;
         }
 
         /* Overlay Layar Mulai / Game Over / Berhasil */
@@ -338,7 +368,7 @@
 
     <h1>Tower Hanoi</h1>
     <div class="subtitle">
-        Kelompok 4: Salwa, Elok, Zida, Helby | Penerapan Operasi <b>Stack (LIFO)</b>
+        Kelompok 4: Salwa, Elok, Zida, Helby | Penerapan Operasi <b>Stack (LIFO: Last In, First Out)</b>
     </div>
 
     <!-- HUD Status -->
@@ -372,15 +402,24 @@
         </div>
     </div>
 
-    <!-- Panel Visualisasi Stack -->
+    <!-- Panel Visualisasi & Keterangan Operasi Stack -->
     <div class="stack-panel">
-        <h3>Visualisasi Operasi Stack (Array Bawah &rarr; Atas)</h3>
+        <h3>Visualisasi &amp; Keterangan Operasi Stack (Bawah &rarr; Atas / TOP)</h3>
         <div class="stack-info">
-            <div class="stack-box" id="stack-view-0">Tower A: []</div>
-            <div class="stack-box" id="stack-view-1">Tower B: []</div>
-            <div class="stack-box" id="stack-view-2">Tower C: []</div>
+            <div class="stack-box" id="stack-view-0"></div>
+            <div class="stack-box" id="stack-view-1"></div>
+            <div class="stack-box" id="stack-view-2"></div>
         </div>
         <div id="logStack">Operasi terakhir: Menunggu game dimulai...</div>
+
+        <div class="stack-legend">
+            <div class="legend-item"><b>push(x)</b><br>Menaruh ring ke posisi paling atas (TOP).</div>
+            <div class="legend-item"><b>pop()</b><br>Mengambil &amp; menghapus ring paling atas.</div>
+            <div class="legend-item"><b>peek()</b><br>Melihat ring teratas tanpa menghapusnya.</div>
+            <div class="legend-item"><b>isEmpty()</b><br>Mengecek apakah tower sedang kosong.</div>
+            <div class="legend-item"><b>size()</b><br>Menghitung jumlah ring di dalam tower.</div>
+            <div class="legend-item"><b>LIFO</b><br>Terakhir masuk = pertama keluar.</div>
+        </div>
     </div>
 
     <!-- 1. LAYAR MULAI (START SCREEN) -->
@@ -391,9 +430,9 @@
             <p>Kelompok 4: Salwa, Elok, Zida, Helby</p>
             <div class="rules-box">
                 • Pindahkan semua ring dari <b>Tower A</b> ke <b>Tower C</b>.<br>
+                • Menggunakan prinsip <b>Stack (LIFO)</b>: hanya ring paling atas yang bisa diambil.<br>
                 • Ring besar <b>tidak boleh</b> ditaruh di atas ring kecil.<br>
-                • Salah menaruh ring = <b>-1 Nyawa</b> (total 3 nyawa).<br>
-                • Selesaikan sebelum waktu habis!
+                • Salah menaruh ring = <b>-1 Nyawa</b> (total 3 nyawa).
             </div>
             <div style="font-size: 13px; margin-bottom: 8px; color: #bac2de;"><b>Pilih Tingkat Kesulitan:</b></div>
             <div class="level-picker">
@@ -444,31 +483,38 @@
     </div>
 
     <script>
-        // Implementasi Struktur Data Stack (LIFO)
+        // ============================================================
+        // IMPLEMENTASI STRUKTUR DATA STACK (LIFO: Last In, First Out)
+        // ============================================================
         class Stack {
             constructor() {
-                this.items = [];
+                this.items = []; // Array penyimpan ring (bawah -> atas)
             }
             push(element) {
+                // Menambahkan ring baru ke posisi paling atas (TOP)
                 this.items.push(element);
             }
             pop() {
+                // Mengambil & menghapus ring paling atas; null jika kosong
                 if (this.isEmpty()) return null;
                 return this.items.pop();
             }
             peek() {
+                // Melihat ring paling atas TANPA menghapusnya
                 if (this.isEmpty()) return null;
                 return this.items[this.items.length - 1];
             }
             isEmpty() {
+                // Mengecek apakah stack kosong (true / false)
                 return this.items.length === 0;
             }
             size() {
+                // Menghitung jumlah ring di dalam stack
                 return this.items.length;
             }
         }
 
-        // Gaya warna, bentuk, dan lebar tiap ring
+        // Gaya warna, bentuk (radius), dan lebar tiap ring (1 = terkecil, 5 = terbesar)
         const ringStyles = {
             1: { color: "#f38ba8", radius: "20px", width: "36%" },
             2: { color: "#fab387", radius: "14px", width: "48%" },
@@ -484,15 +530,15 @@
             5: 180
         };
 
-        let towers = [];
-        let selectedTower = null;
-        let moves = 0;
-        let totalRings = 3;
-        let selectedLevel = 3;
-        let lives = 3;
-        let timeLeft = 60;
+        let towers = [];           // Menyimpan 3 objek Stack: [Tower A, Tower B, Tower C]
+        let selectedTower = null;  // Indeks tower asal yang sedang dipilih
+        let moves = 0;             // Jumlah langkah pemain
+        let totalRings = 3;        // Jumlah ring aktif
+        let selectedLevel = 3;     // Pilihan level di layar mulai
+        let lives = 3;             // Sisa nyawa
+        let timeLeft = 60;         // Sisa waktu (detik)
         let timerInterval = null;
-        let gameState = "start"; // "start" | "playing" | "gameover" | "victory"
+        let gameState = "start";   // "start" | "playing" | "gameover" | "victory"
 
         // Referensi elemen HTML
         const moveCountEl = document.getElementById("moveCount");
@@ -531,19 +577,19 @@
             timeLeft = timeLimits[totalRings] || 60;
             gameState = "playing";
 
-            // Inisialisasi ring dari terbesar ke terkecil di Tower A (push)
+            // PUSH: masukkan ring dari TERBESAR ke TERKECIL ke Tower A
+            // sehingga ring 1 (terkecil) ada di paling atas (TOP)
             for (let i = totalRings; i >= 1; i--) {
                 towers[0].push(i);
             }
 
-            // Tutup semua overlay
             startOverlay.classList.add("hidden");
             gameOverOverlay.classList.add("hidden");
             victoryOverlay.classList.add("hidden");
 
             updateHUD();
-            setMessage("Klik tower asal untuk mengambil ring paling atas (POP).", false);
-            logStackEl.textContent = "Operasi terakhir: Inisialisasi push() ke Tower A";
+            setMessage("Klik tower asal untuk mengambil ring paling atas (PEEK & POP).", false);
+            logStackEl.textContent = "Operasi terakhir: Inisialisasi push() Ring " + totalRings + "..1 ke Tower A";
 
             render();
             startTimer();
@@ -560,7 +606,6 @@
                 if (timeLeft <= 10) {
                     timerEl.classList.add("danger");
                 }
-
                 if (timeLeft <= 0) {
                     triggerGameOver("⏰ Waktu habis! Coba lagi lebih cepat.");
                 }
@@ -582,6 +627,7 @@
 
         function updateHUD() {
             moveCountEl.textContent = moves;
+            // Rumus langkah minimum Tower Hanoi: 2^n - 1
             minMovesEl.textContent = Math.pow(2, totalRings) - 1;
             livesEl.textContent = "❤️".repeat(lives) + "🖤".repeat(3 - lives);
             timerEl.textContent = formatTime(timeLeft);
@@ -592,18 +638,25 @@
             messageEl.classList.toggle("error", isError);
         }
 
+        // ============================================================
+        // LOGIKA PERPINDAHAN RING (isEmpty -> peek -> pop -> push)
+        // ============================================================
         function handleTowerClick(index) {
             if (gameState !== "playing") return;
 
-            // Belum ada tower yang dipilih -> ambil (peek)
+            // KLIK PERTAMA: memilih tower asal
             if (selectedTower === null) {
+                // Cek dengan isEmpty(): tower kosong tidak bisa diambil
                 if (towers[index].isEmpty()) {
-                    setMessage("Tower kosong! Pilih tower yang memiliki ring.", true);
+                    setMessage(`isEmpty() = true! Tower ${getTowerName(index)} kosong.`, true);
+                    logStackEl.textContent = `Cek isEmpty() Tower ${getTowerName(index)} -> true (kosong, tidak bisa pop)`;
                     return;
                 }
                 selectedTower = index;
+                // Lihat ring teratas dengan peek() tanpa menghapusnya
                 const topRing = towers[index].peek();
-                setMessage(`Ring ${topRing} dipilih (peek) dari Tower ${getTowerName(index)}. Klik tower tujuan.`, false);
+                setMessage(`Ring ${topRing} dipilih via peek() dari Tower ${getTowerName(index)}. Klik tower tujuan.`, false);
+                logStackEl.textContent = `Operasi terakhir: peek() Tower ${getTowerName(index)} -> Ring ${topRing}`;
                 render();
                 return;
             }
@@ -616,16 +669,16 @@
                 return;
             }
 
+            // PEEK kedua tower untuk validasi aturan
             const movingRing = towers[selectedTower].peek();
             const targetTop = towers[index].peek();
 
-            // Aturan Tower Hanoi: ring besar tidak boleh di atas ring kecil
+            // VALIDASI: ring besar tidak boleh di atas ring kecil
             if (targetTop !== null && movingRing > targetTop) {
                 lives--;
                 updateHUD();
                 selectedTower = null;
 
-                // Efek getar di papan game
                 gameBoardEl.classList.remove("shake");
                 void gameBoardEl.offsetWidth;
                 gameBoardEl.classList.add("shake");
@@ -636,17 +689,20 @@
                     triggerGameOver("💔 Nyawamu habis karena 3 kali langkah tidak valid!");
                 } else {
                     setMessage(`Salah! Ring ${movingRing} > Ring ${targetTop}. (-1 Nyawa)`, true);
+                    logStackEl.textContent = `Ditolak: peek() asal (${movingRing}) > peek() tujuan (${targetTop})`;
                 }
                 return;
             }
 
-            // Operasi POP lalu PUSH
+            // EKSEKUSI: POP dari tower asal, lalu PUSH ke tower tujuan
+            const fromName = getTowerName(selectedTower);
+            const toName = getTowerName(index);
             const popped = towers[selectedTower].pop();
             towers[index].push(popped);
             moves++;
 
             logStackEl.textContent =
-                `Operasi terakhir: pop() Ring ${popped} dari Tower ${getTowerName(selectedTower)} -> push() ke Tower ${getTowerName(index)}`;
+                `Operasi terakhir: pop() Ring ${popped} dari Tower ${fromName} -> push() ke Tower ${toName}`;
 
             selectedTower = null;
             updateHUD();
@@ -656,6 +712,7 @@
             checkWin();
         }
 
+        // CEK MENANG menggunakan size(): apakah semua ring sudah ada di Tower C
         function checkWin() {
             if (towers[2].size() === totalRings) {
                 stopTimer();
@@ -697,6 +754,7 @@
             return ["A", "B", "C"][index];
         }
 
+        // Menggambar ulang papan & memperbarui info Stack (isi, peek, size)
         function render() {
             for (let i = 0; i < 3; i++) {
                 const towerEl = document.getElementById(`tower-${i}`);
@@ -715,8 +773,12 @@
                     towerEl.appendChild(ringEl);
                 });
 
-                document.getElementById(`stack-view-${i}`).textContent =
-                    `Tower ${getTowerName(i)}: [${towers[i].items.join(", ")}]`;
+                const topVal = towers[i].isEmpty() ? "null (kosong)" : towers[i].peek();
+                document.getElementById(`stack-view-${i}`).innerHTML =
+                    `<div class="box-title">Tower ${getTowerName(i)}</div>` +
+                    `items: [${towers[i].items.join(", ")}]<br>` +
+                    `TOP (peek): ${topVal}<br>` +
+                    `size(): ${towers[i].size()}`;
             }
         }
 
